@@ -26,6 +26,15 @@ export default {
       set(value) {
         this.$root.doUpdateItem(this.index, "text", value);
       }
+    },
+
+    characterSpeaking: {
+      get() {
+        return this.item.characterSpeaking;
+      },
+      set(value) {
+        this.$root.doUpdateItem(this.index, "characterSpeaking", value);
+      }
     }
   },
 };

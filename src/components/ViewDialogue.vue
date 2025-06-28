@@ -43,6 +43,10 @@ export default {
       @click="$root.doCreateItem(NaN, 'evidence')"
       label="+Evidence"
     />
+    <Button 
+      @click="$root.doExportToCSV()"
+      label="Export to CSV"
+    />
     <div class="grow" />
     <Button
       @click="$root.doClearItems"

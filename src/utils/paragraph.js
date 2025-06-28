@@ -3,12 +3,13 @@
  * @property {string} id
  * @property {"bullet" | "evidence" | "dialogue"} kind
  * @property {string} text
+ * @property {string} characterSpeaking
  * @property {string | null} image
  */
 
-export function newParagraph(kind, text = "", image = null) {
+export function newParagraph(kind, text = "", characterSpeaking = "", image = null) {
   const id = Math.random().toString(16).slice(2, 10);
-  return { id, kind, text, image };
+  return { id, kind, text, image, characterSpeaking};
 }
 
 export function isValidParagraph(p) {

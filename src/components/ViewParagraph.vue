@@ -58,6 +58,7 @@ export default {
   watch: {
     character: function(newValue) {
       sessionStorage.setItem("composer:last_character", newValue);
+      this.$root.doUpdateItem(this.index, 'characterSpeaking', newValue);
       this.busts = [];
       this.$root.doFetchSprites(newValue).then(this.storeBusts);
     }
@@ -65,6 +66,7 @@ export default {
     
   created() {
     this.busts = [];
+    this.$root.doUpdateItem(this.index, 'characterSpeaking', this.character);
     this.$root.doFetchSprites(this.character).then(this.storeBusts);
   },
 

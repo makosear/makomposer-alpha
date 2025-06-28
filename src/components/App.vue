@@ -15,7 +15,7 @@ export default {
 
       /** @type {import("../paragraph").Paragraph[]} */
       paragraphs: this.initialParagraphs.map(obj =>
-        newParagraph(obj.kind, obj.text, obj.image)
+        newParagraph(obj.kind, obj.text, obj.characterSpeaking, obj.image)
       ),
       
       /** @type {number | null} */
@@ -81,6 +81,17 @@ export default {
 
     doDrop(dropResult) {
       this.paragraphs = applyDrag(this.paragraphs, dropResult);
+    },
+
+    doExportToCSV() {
+      const csvContent = this.paragraphs.map(p => `${p.characterSpeaking},${p.text.replace(/,/g, ' ')}`).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.setAttribute('download', 'dialogue.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     },
   },
 }
