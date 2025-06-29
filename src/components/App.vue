@@ -3,6 +3,7 @@ import { newParagraph, storeParagraphs } from "../utils/paragraph";
 import { applyDrag } from "../utils/applyDrag";
 import ViewDialogue from "./ViewDialogue.vue";
 import ViewParagraph from "./ViewParagraph.vue";
+import JSZip from "jszip"; 
 
 export default {
   components: { ViewDialogue, ViewParagraph },
@@ -84,29 +85,78 @@ export default {
     },
 
     doExportToCSV() {
+      // Generate CSV content
       let csvContent = "Int (1),Int (2),String (3),String (4),String (5),String (6),String (7),String (8),String (9),String (10),String (11),String (12)\n";
       csvContent += this.paragraphs.map((p, index) => {
-        const character = p.characterSpeaking.trim() === "" ? "305" : p.    characterSpeaking;
+        const character = p.characterSpeaking.trim() === "" ? "305" : p.characterSpeaking;
         let pic_voice = "pic_voice";
-        let text = ""
-        if (character == "305") {
+        let text = "";
+        if (character === "305") {
           text += "{fc(57e4f1)";
         }
         text += p.text.replace(/,/g, ' ');
-        if (character == "305") {
+        if (character === "305") {
           text += "}";
           pic_voice = "";
         }
-        return `${(index + 1) * 10},${character},${text},pic_voice,${text}`; // Add index + 1 as the first column
+        return `${(index + 1) * 10},${character},${text},${pic_voice},${text}`; // Add     index + 1 as the first column
       }).join('\n');
+
+      const fileName = "s11_b_queerkumi_a0_d035_m010_010";
+
+      let luaContent = "";
+      luaContent += `require(\"include\")\nfunction ${fileName}()\n`;
+      luaContent += `\tField_Talk_Start(\"${fileName}\")\n`;
+
+      /*
+        for each p. 
+        you add 
+          //gimmick being those little reactions sprites can have
+          if (isGimmick) += CameraMoveChrManualSetEnv(${character}, EVENT_CAMERA_MOVE_TIME, KAGENSOKU_3, DOF_NAME, DOF_START_TIME)
+          else += CameraMoveChrAutoSetEnv(EVENT_CAMERA_MOVE_TIME, KAGENSOKU_3, DOF_NAME, DOF_START_TIME)
+          ChangeChrPicture(${character}, ${image})
+          if (isGimmick) += EventCharacter{gimmick}(${character})
+          Message(${index})
+
+        these should be the default but
+        += PlayEventBGM(${bgmId})
+        cameraType1 = "com01_railcam"
+        cameraType2 = "followCam_loc_01_01"
+        += Field.SetTalkCamera("${cameraType1}, ${cameraType2}")
+        += StartTalkCamera(true)
+        += FadeIfNeeded(EVENT_KINDS_FIELD)
+
+        if (isBGMPlaying) += StopBGM(1)
+        += MessageClose()
+        += FadeIfNeeded(EVENT_KINDS_BLACK)
+
+        AND we have stuff if takumi is talking:
+
+        OpenWipe(1, EVENT_WIPE_CAMERA_DEFAULT)
+        Window.ChangeWipeEqualizer(true)
+        CloseWipe()
+          
+      */
+      luaContent += `\tField_Talk_End(1)\nend\nfunction main()\n\t${fileName}()\nend`;
+
     
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.setAttribute('download', 'dialogue.csv');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const zip = new JSZip();
+  
+      
+
+      zip.file(`${fileName}.csv`, csvContent);
+    
+      zip.file(`${fileName}.lua`, luaContent);
+    
+      // Generate ZIP file and trigger download
+      zip.generateAsync({ type: "blob" }).then((blob) => {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.setAttribute("download", `${fileName}.zip`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
     },
   },
 }
