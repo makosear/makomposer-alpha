@@ -84,7 +84,22 @@ export default {
     },
 
     doExportToCSV() {
-      const csvContent = this.paragraphs.map(p => `${p.characterSpeaking},${p.text.replace(/,/g, ' ')}`).join('\n');
+      let csvContent = "Int (1),Int (2),String (3),String (4),String (5),String (6),String (7),String (8),String (9),String (10),String (11),String (12)\n";
+      csvContent += this.paragraphs.map((p, index) => {
+        const character = p.characterSpeaking.trim() === "" ? "305" : p.    characterSpeaking;
+        let pic_voice = "pic_voice";
+        let text = ""
+        if (character == "305") {
+          text += "{fc(57e4f1)";
+        }
+        text += p.text.replace(/,/g, ' ');
+        if (character == "305") {
+          text += "}";
+          pic_voice = "";
+        }
+        return `${(index + 1) * 10},${character},${text},pic_voice,${text}`; // Add index + 1 as the first column
+      }).join('\n');
+    
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
