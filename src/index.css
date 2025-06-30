@@ -20,6 +20,10 @@ img[src$="#testimony"] {
   object-position: center 26%;
 }
 
+.object_position_center_shoma {
+  object-position: center 65%;
+}
+
 
 .paragraph .bullet {
   position: relative;

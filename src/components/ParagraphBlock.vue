@@ -35,7 +35,20 @@ export default {
       set(value) {
         this.$root.doUpdateItem(this.index, "characterSpeaking", value);
       }
-    }
+    },
+
+// Add this computed property
+    imageClass() {
+      if (!this.item.image) return '';
+      if (this.item.image.startsWith('http')) {
+        return 'w-32 h-24 object-cover ring-1 ring-slate-400  rounded-sm';
+      }
+      if (this.item.image.includes('t_pic_chr010')) {
+        return 'w-32 h-24 object-cover ring-1 ring-slate-400  rounded-sm object_position_center_shoma';
+      }
+      // Default fallback
+      return 'w-32 h-24 object-cover ring-1 ring-slate-400  rounded-sm object_position_center';
+    },
   },
 };
 </script>
@@ -47,9 +60,7 @@ export default {
       <img v-if="item.image" 
         @click="$root.doSelectItem(index)" 
         :src="item.image" 
-        :class="item.image.startsWith('http') 
-        ? 'w-32 h-24 object-cover ring-1 ring-slate-400 rounded-sm' 
-        : 'w-32 h-24 object-cover ring-1 ring-slate-400 rounded-sm    object_position_center'" 
+        :class="imageClass"
       />
       <button v-else 
         class="w-32 h-24 text-2xl ring-1 ring-slate-400 rounded-sm" 
