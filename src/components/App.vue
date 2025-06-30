@@ -85,7 +85,6 @@ export default {
     },
 
     doExportToCSV() {
-      // Generate CSV content
       let csvContent = "Int (1),Int (2),String (3),String (4),String (5),String (6),String (7),String (8),String (9),String (10),String (11),String (12)\n";
       csvContent += this.paragraphs.map((p, index) => {
         const character = p.characterSpeaking.trim() === "" ? "305" : p.characterSpeaking;
@@ -99,7 +98,7 @@ export default {
           text += "}";
           pic_voice = "";
         }
-        return `${(index + 1) * 10},${character},${text},${pic_voice},${text}`; // Add     index + 1 as the first column
+        return `${(index + 1) * 10},${character},${text},${pic_voice},${text}`; 
       }).join('\n');
 
       const fileName = "s11_b_queerkumi_a0_d035_m010_010";
@@ -118,7 +117,12 @@ export default {
           if (isGimmick) += EventCharacter{gimmick}(${character})
           Message(${index})
 
-        these should be the default but
+        these should be the default but THERE SHOULD WAYS TO HAVE THE FOLLOWING COMMANDS
+        something like if p.text.startsWith("@")
+            and then a switchCase for @bgm TALK_TALK
+            @start_default_camera 
+            @fade field
+            @fade black
         += PlayEventBGM(${bgmId})
         cameraType1 = "com01_railcam"
         cameraType2 = "followCam_loc_01_01"
@@ -148,7 +152,6 @@ export default {
     
       zip.file(`${fileName}.lua`, luaContent);
     
-      // Generate ZIP file and trigger download
       zip.generateAsync({ type: "blob" }).then((blob) => {
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);

@@ -1,0 +1,9 @@
+{
+  "name": "spiritual_woman",
+  "sprites": {
+    "1000.png": "../sprites/t_pic_chr207_1000.png",
+    "1001.png": "../sprites/t_pic_chr207_1001.png",
+    "1020.png": "../sprites/t_pic_chr207_1020.png",
+    "1100.png": "../sprites/t_pic_chr207_1100.png"
+  }
+}

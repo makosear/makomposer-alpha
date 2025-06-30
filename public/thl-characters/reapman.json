@@ -1,0 +1,13 @@
+{
+  "name": "reapman",
+  "sprites": {
+    "4000.png": "../sprites/t_pic_chr206_4000.png",
+    "4010.png": "../sprites/t_pic_chr206_4010.png",
+    "4020.png": "../sprites/t_pic_chr206_4020.png",
+    "4030.png": "../sprites/t_pic_chr206_4030.png",
+    "4040.png": "../sprites/t_pic_chr206_4040.png",
+    "4050.png": "../sprites/t_pic_chr206_4050.png",
+    "4090.png": "../sprites/t_pic_chr206_4090.png",
+    "4100.png": "../sprites/t_pic_chr206_4100.png"
+  }
+}

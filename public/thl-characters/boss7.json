@@ -1,0 +1,9 @@
+{
+  "name": "boss7",
+  "sprites": {
+    "1000.png": "../sprites/t_pic_chr107_1000.png",
+    "1001.png": "../sprites/t_pic_chr107_1001.png",
+    "1090.png": "../sprites/t_pic_chr107_1090.png",
+    "1091.png": "../sprites/t_pic_chr107_1091.png"
+  }
+}

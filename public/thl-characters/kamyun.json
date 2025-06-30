@@ -1,0 +1,21 @@
+{
+  "name": "kamyun",
+  "sprites": {
+    "1000.png": "../sprites/t_pic_chr210_1000.png",
+    "1001.png": "../sprites/t_pic_chr210_1001.png",
+    "1002.png": "../sprites/t_pic_chr210_1002.png",
+    "1010.png": "../sprites/t_pic_chr210_1010.png",
+    "1011.png": "../sprites/t_pic_chr210_1011.png",
+    "1020.png": "../sprites/t_pic_chr210_1020.png",
+    "1021.png": "../sprites/t_pic_chr210_1021.png",
+    "1120.png": "../sprites/t_pic_chr210_1120.png",
+    "1140.png": "../sprites/t_pic_chr210_1140.png",
+    "1230.png": "../sprites/t_pic_chr210_1230.png",
+    "1231.png": "../sprites/t_pic_chr210_1231.png",
+    "1240.png": "../sprites/t_pic_chr210_1240.png",
+    "1310.png": "../sprites/t_pic_chr210_1310.png",
+    "1320.png": "../sprites/t_pic_chr210_1320.png",
+    "1321.png": "../sprites/t_pic_chr210_1321.png",
+    "1440.png": "../sprites/t_pic_chr210_1440.png"
+  }
+}

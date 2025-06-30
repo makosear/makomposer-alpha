@@ -1,0 +1,7 @@
+{
+  "name": "futulum_child",
+  "sprites": {
+    "1000.png": "../sprites/t_pic_chr275_1000.png",
+    "1001.png": "../sprites/t_pic_chr275_1001.png"
+  }
+}

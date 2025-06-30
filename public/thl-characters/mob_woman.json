@@ -1,0 +1,6 @@
+{
+  "name": "mob_woman",
+  "sprites": {
+    "1000.png": "../sprites/t_pic_chr212_1000.png"
+  }
+}
