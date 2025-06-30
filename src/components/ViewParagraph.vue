@@ -41,14 +41,24 @@ export default {
     filter: {
       get() {
         const image = this.item.image;
-        const url = image ? new URL(image) : null;
+        // if img is a url, do the following, otherwise return the direct path string
+        let url;
+        if (!image?.startsWith("http")) return image;
+
+        url = image ? new URL(image) : null;
         return (url ? url.hash : null) || "#sprite";
       },
       set(value) {
         const image = this.item.image;
         if (image) {
-          const url = new URL(image);
-          url.hash = value;
+          // if img is a url do the following
+          let url = image;
+          if (image?.startsWith("http")) {
+            url = new URL(image);
+            url.hash = value;
+            this.$root.doUpdateItem(this.index, "image", url.toString());
+          }
+
           this.$root.doUpdateItem(this.index, "image", url.toString());
         }
       }
@@ -84,8 +94,13 @@ export default {
     },
 
     selectSprite(bust) {
-      const url = new URL(bust);
-      url.hash = this.filter;
+      //check if IT IS a url or a direct path to local files
+      let url = bust;
+      if (bust?.startsWith("http")) {
+        url = new URL(bust);
+        url.hash = this.filter;
+        
+      }
       this.$root.doUpdateItem(this.index, 'image', url.toString());
     }
   }
@@ -134,7 +149,9 @@ export default {
 
     <div class="flex flex-row flex-wrap justify-start">
       <img v-for="bust of busts"
-        class="basis-32 grow w-36 h-32 object-cover ring-1 ring-slate-300 rounded-sm"
+        :class="item.image?.startsWith('http') 
+        ? 'basis-32 grow w-36 h-32 object-cover ring-1 ring-slate-300 rounded-sm' 
+        : 'basis-32 grow w-36 h-32 object-cover ring-1 ring-slate-300 rounded-sm object_position_center'" 
         :key="bust" 
         :src="bust" 
         @click="selectSprite(bust)" 

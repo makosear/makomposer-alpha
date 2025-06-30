@@ -75,9 +75,20 @@ export default {
         .then(response => response.json())
     },
 
-    doFetchSprites(character) {
-      return window.fetch(`/characters/${character}.json`)
-        .then(response => response.json())
+    async doFetchSprites(character) {
+      // Try /characters/ first
+      let response = await window.fetch(`/characters/${character}.json`);
+      if (response.ok) {
+        return response.json();
+      }
+      // Try /thl-characters/ next
+      response = await window.fetch(`/thl-characters/${character}.json`);
+      console.log("found thl-characters for", character);
+      if (response.ok) {
+        return response.json();
+      }
+      // If neither exists, throw a clear error
+      throw new Error(`Failed to fetch sprites for character: ${character}`);
     },
 
     doDrop(dropResult) {

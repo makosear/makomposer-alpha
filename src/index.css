@@ -16,6 +16,10 @@ img[src$="#testimony"] {
   filter: brightness(0.75) sepia(1);
 }
 
+.object_position_center {
+  object-position: center 26%;
+}
+
 
 .paragraph .bullet {
   position: relative;

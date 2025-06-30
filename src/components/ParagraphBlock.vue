@@ -47,7 +47,9 @@ export default {
       <img v-if="item.image" 
         @click="$root.doSelectItem(index)" 
         :src="item.image" 
-        class="w-32 h-24 object-cover ring-1 ring-slate-400 rounded-sm" 
+        :class="item.image.startsWith('http') 
+        ? 'w-32 h-24 object-cover ring-1 ring-slate-400 rounded-sm' 
+        : 'w-32 h-24 object-cover ring-1 ring-slate-400 rounded-sm    object_position_center'" 
       />
       <button v-else 
         class="w-32 h-24 text-2xl ring-1 ring-slate-400 rounded-sm" 
