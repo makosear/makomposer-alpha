@@ -95,28 +95,65 @@ export default {
       this.paragraphs = applyDrag(this.paragraphs, dropResult);
     },
 
-    doExportToCSV() {
-      let csvContent = "Int (1),Int (2),String (3),String (4),String (5),String (6),String (7),String (8),String (9),String (10),String (11),String (12)\n";
-      csvContent += this.paragraphs.map((p, index) => {
-        const character = p.characterSpeaking.trim() === "" ? "305" : p.characterSpeaking;
-        let pic_voice = "pic_voice";
-        let text = "";
-        if (character === "305") {
-          text += "{fc(57e4f1)";
-        }
-        text += p.text.replace(/,/g, ' ');
-        if (character === "305") {
-          text += "}";
-          pic_voice = "";
-        }
-        return `${(index + 1) * 10},${character},${text},${pic_voice},${text}`; 
-      }).join('\n');
+    paragraphIsCommand(text) {
+      return text.startsWith("@");
+    },
 
+    doExportToCSV() {
       const fileName = "s11_b_queerkumi_a0_d035_m010_010";
+
+      let csvContent = "Int (1),Int (2),String (3),String (4),String (5),String (6),String (7),String (8),String (9),String (10),String (11),String (12)\n";
 
       let luaContent = "";
       luaContent += `require(\"include\")\nfunction ${fileName}()\n`;
       luaContent += `\tField_Talk_Start(\"${fileName}\")\n`;
+
+      let index = 0;
+      for (let p of this.paragraphs) {
+        let text = "";
+        text += p.text.replace(/,/g, ' ');
+
+        if (this.paragraphIsCommand(text)) {
+          text.replace(/@/g, '');
+          text = text.toLowerCase();
+
+          const regexPlayBGM =  /playbgm\((\d+)\)/;
+          let matchResult = text.match(regexPlayBGM);
+          const songID = matchResult ? matchResult[1] : null;
+          if (songID) { luaContent += `\tPlayEventBGM(${songID})\n`; continue;}
+    
+          if (text.match(stopbgm)) { luaContent += `StopBGM(1)\n`; continue;}
+
+          continue; 
+        }
+
+       
+        const character = p.characterSpeaking.trim() === "" ? "305" : p.characterSpeaking;
+        let pic_voice = "pic_voice";
+        if (character === "305") {
+          text += "{fc(57e4f1)";
+        }
+        
+        if (character === "305") {
+          text += "}";
+          pic_voice = "";
+        }
+        csvContent += `${(index + 1) * 10},${character},${text},${pic_voice},${text}\n`;
+        //get the image id
+        const image = p.image;
+        const regex = /_(\d{4})\.png/;
+        const matchResult = image?.match(regex);
+        const imageID = matchResult ? matchResult[1] : null;
+        if (character != "305") luaContent += `\tCameraMoveChrAutoSetEnv(EVENT_CAMERA_MOVE_TIME, KAGENSOKU_3, DOF_NAME, DOF_START_TIME)\n`;
+        if (character != "305") luaContent += `\tChangeChrPicture(${character.toUpperCase()}, ${imageID})\n`
+        luaContent += `\tMessage(${(index + 1 ) * 10})\n`
+        index++;
+      };
+
+
+      luaContent += `\tField_Talk_End(1)\nend\nfunction main()\n\t${fileName}()\nend`;
+
+      
 
       /*
         for each p. 
@@ -152,7 +189,7 @@ export default {
         CloseWipe()
           
       */
-      luaContent += `\tField_Talk_End(1)\nend\nfunction main()\n\t${fileName}()\nend`;
+      
 
     
       const zip = new JSZip();
