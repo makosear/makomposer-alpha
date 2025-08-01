@@ -118,57 +118,91 @@ export default {
 
      // In your root component's methods
 
-    doImportCharacterJson() {
+    async doImportCharacterJson() {
+      const jsonUrl = window.prompt(
+        "Enter the URL of the character's .json file, or leave blank to upload a file instead.",
+        "" // Default value
+      );
+
+      // If the user clicks "Cancel"
+      if (jsonUrl === null) {
+        return; 
+      }
+
+      // If the user provided a URL
+      if (jsonUrl.trim() !== "") {
+        try {
+          const response = await fetch(jsonUrl);
+          if (!response.ok) {
+            throw new Error(`Network response was not ok: ${response.statusText}`);
+          }
+          const newCharData = await response.json();
+
+          // Derive an ID from the URL's filename
+          const filename = jsonUrl.substring(jsonUrl.lastIndexOf('/') + 1);
+          const charId = newCharData.id || filename.replace(/\.json$/, '');
+
+          // Process the data using the helper method
+          this._processImportedCharacter(newCharData, charId);
+
+        } catch (error) {
+          alert("Failed to fetch or parse the JSON file from the URL. Please check the link and try again.");
+          console.error("Fetch Error:", error);
+        }
+      } 
+      // If the user left the prompt blank and clicked "OK", open file dialog
+      else {
         const input = document.createElement('input');
         input.type = 'file';
         input.accept = '.json';
-          
-        // This arrow function is also important
-        input.onchange = () => { 
+        input.onchange = () => {
           if (!input.files || input.files.length === 0) return;
           const file = input.files[0];
           const reader = new FileReader();
-          
-          // THIS IS THE FIX: Use an arrow function to preserve `this`
           reader.onload = () => {
             try {
               const newCharData = JSON.parse(reader.result);
-              
               const charId = newCharData.id || file.name.replace(/\.json$/, '');
-              const charName = newCharData.name;
-            
-              if (!charName) {
-                alert('Error: Imported JSON must have a "name" property.');
-                return;
-              }
-            
-              // Now `this` correctly refers to the Vue component
-              this.characters[charId] = charName;
-              this.importedSprites[charId] = newCharData;
-              // Now `this` correctly refers to the Vue component
-            
-              const existingChars = JSON.parse(sessionStorage.getItem('composer:imported_characters')) || {};
-              const existingSprites = JSON.parse(sessionStorage.getItem('composer:imported_sprites')) || {};
-            
-              existingChars[charId] = charName;
-              existingSprites[charId] = newCharData;
-            
-              sessionStorage.setItem('composer:imported_characters', JSON.stringify(existingChars));
-              sessionStorage.setItem('composer:imported_sprites', JSON.stringify(existingSprites));
-            
-              alert(`Character "${charName}" imported successfully!`);
-            
+              // Process the data using the helper method
+              this._processImportedCharacter(newCharData, charId);
             } catch (e) {
-              alert('Failed to parse JSON file. Please ensure it is valid.');
+              alert('Failed to parse the local JSON file. Please ensure it is valid.');
               console.error(e);
             }
           };
-          
           reader.readAsText(file);
         };
-        
         input.click();
-      },
+      }
+    },
+
+    /**
+     * Helper method to process the character data from either a file or a URL.
+     */
+    _processImportedCharacter(newCharData, charId) {
+      const charName = newCharData.name;
+      if (!charName) {
+        alert('Error: Imported JSON must have a "name" property.');
+        return;
+      }
+
+      // Update the reactive properties
+      this.characters[charId] = charName;
+      this.importedSprites[charId] = newCharData;
+
+      // Get existing data from sessionStorage and merge the new data
+      const existingChars = JSON.parse(sessionStorage.getItem('composer:imported_characters')) || {};
+      const existingSprites = JSON.parse(sessionStorage.getItem('composer:imported_sprites')) || {};
+
+      existingChars[charId] = charName;
+      existingSprites[charId] = newCharData;
+
+      // Save the updated data back to sessionStorage
+      sessionStorage.setItem('composer:imported_characters', JSON.stringify(existingChars));
+      sessionStorage.setItem('composer:imported_sprites', JSON.stringify(existingSprites));
+
+      alert(`Character "${charName}" imported successfully!`);
+    },
 
 
     doExportToCSV() {
