@@ -1,12 +1,13 @@
 <script>
-import { newParagraph, storeParagraphs } from "../utils/paragraph";
+import { newParagraph, storeParagraphs, isValidParagraph, toMarkdown } from "../utils/paragraph";
 import { applyDrag } from "../utils/applyDrag";
 import ViewDialogue from "./ViewDialogue.vue";
 import ViewParagraph from "./ViewParagraph.vue";
+import ViewImportMarkdown from "./ViewImportMarkdown.vue"; 
 import JSZip from "jszip"; 
 
 export default {
-  components: { ViewDialogue, ViewParagraph },
+  components: { ViewDialogue, ViewParagraph, ViewImportMarkdown },
 
   props: ["initialParagraphs"],
 
@@ -23,6 +24,17 @@ export default {
       
       /** @type {number | null} */
       currentItem: null,
+
+      isImportingMarkdown: false,
+    }
+  },
+
+  computed: {
+    generatedMarkdown() {
+      return this.paragraphs
+        .filter(isValidParagraph)
+        .map(toMarkdown)
+        .join("\n\n");
     }
   },
 
@@ -204,6 +216,84 @@ export default {
       alert(`Character "${charName}" imported successfully!`);
     },
 
+    /**
+     * Parses markdown content into an array of paragraph objects
+     */
+    parseMarkdown(markdown) {
+      const lines = markdown.trim().split(/\n\s*\n/);
+      const paragraphs = [];
+      const imageRegex = /\[(.*?)\]\(([^)]+)\)([\s\S]*)/;
+      const bulletRegex = /\[(.*?)\]\(#bullet\)/;
+      const spriteUrlRegex = /\/sprites\/([^\/]+)\//;
+
+      for (const line of lines) {
+        const trimmedLine = line.trim();
+        if (!trimmedLine) continue;
+
+        const bulletMatch = trimmedLine.match(bulletRegex);
+        if (bulletMatch) {
+          paragraphs.push(newParagraph('bullet', bulletMatch[1]));
+          continue;
+        }
+
+        const imageMatch = trimmedLine.match(imageRegex);
+        if (imageMatch) {
+          const linkText = imageMatch[1];
+          const url = imageMatch[2];
+          const remainingText = imageMatch[3].trim();
+          const fullText = (linkText + ' ' + remainingText).trim();
+          let characterSpeaking = '';
+          const characterMatch = url.match(spriteUrlRegex);
+          if (characterMatch) {
+            const charKey = characterMatch[1];
+            if (this.characters[charKey]) {
+              characterSpeaking = charKey;
+            }
+          }
+          paragraphs.push(newParagraph('dialogue', fullText, characterSpeaking, url));
+          continue;
+        }
+        
+        paragraphs.push(newParagraph('dialogue', trimmedLine, ''));
+      }
+      return paragraphs;
+    },
+
+    /**
+     * Switches the view to the markdown import page.
+     */
+    doImportFromMarkdown() {
+      this.isImportingMarkdown = true;
+    },
+
+    /**
+     * Processes the markdown text submitted from the import view.
+     * @param {string} markdownText - The text from the import textarea.
+     */
+    doProcessImportedMarkdown(markdownText) {
+      if (!markdownText || !markdownText.trim()) {
+        alert("The text area is empty. Please paste some markdown to import.");
+        return;
+      }
+      try {
+        const newParagraphs = this.parseMarkdown(markdownText);
+        if (window.confirm('This will replace all current paragraphs. Are you sure?')) {
+          this.paragraphs = newParagraphs;
+          this.isImportingMarkdown = false; // Return to the main dialogue view
+        }
+      } catch (error) {
+        console.error("Failed to parse markdown:", error);
+        alert("An error occurred while parsing the markdown. Please check the console for details.");
+      }
+    },
+
+    /**
+     * Cancels the import process and returns to the main dialogue view.
+     */
+    cancelMarkdownImport() {
+
+      if (confirm('Are you sure you want to go back without saving your changes?')) this.isImportingMarkdown = false;
+    },
 
     doExportToCSV() {
       const fileName = "s11_b_queerkumi_a0_d035_m010_010";
@@ -320,9 +410,15 @@ export default {
 </script>
 
 <template>
-  <ViewDialogue v-if="currentItem === null"
+  <ViewImportMarkdown 
+    v-if="isImportingMarkdown"
+    :initial-content="generatedMarkdown"
+  />
+
+  <ViewDialogue v-else-if="currentItem === null"
     :items="paragraphs"
   />
+
   <ViewParagraph v-else
     :index="currentItem"
   />

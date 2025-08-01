@@ -31,10 +31,10 @@ export default {
       label="Show Markdown"
       class="mr-6"
     />
-    <Button
+     <Button
       @click="$root.doCreateItem(NaN, 'dialogue')"
-      label="+Dialogue"
-    />
+      label="+Dialogue" 
+    /> 
     <Button
       @click="$root.doCreateItem(NaN, 'bullet')"
       label="+Bullet"
@@ -43,13 +43,19 @@ export default {
       @click="$root.doCreateItem(NaN, 'evidence')"
       label="+Evidence"
     />
+    <!--
     <Button 
-      @click="$root.doExportToCSV()"
+       @click="$root.doExportToCSV()"  
       label="Export to CSV"
-    />
+    /> -->
     <Button
       @click="$root.doImportCharacterJson()"
       label = "Import Character Json"
+    />
+
+    <Button
+      @click="$root.doImportFromMarkdown()"
+      label="Import from Markdown"
     />
 
     <div class="grow" />
