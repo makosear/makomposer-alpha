@@ -47,6 +47,11 @@ export default {
       @click="$root.doExportToCSV()"
       label="Export to CSV"
     />
+    <Button
+      @click="$root.doImportCharacterJson()"
+      label = "Import Character Json"
+    />
+
     <div class="grow" />
     <Button
       @click="$root.doClearItems"

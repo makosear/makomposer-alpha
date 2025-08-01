@@ -14,6 +14,8 @@ export default {
     return {
       characters: {},
 
+      importedSprites: {},
+
       /** @type {import("../paragraph").Paragraph[]} */
       paragraphs: this.initialParagraphs.map(obj =>
         newParagraph(obj.kind, obj.text, obj.characterSpeaking, obj.image)
@@ -29,10 +31,19 @@ export default {
     paragraphs: storeParagraphs,
   },
     
-  created() {
-    this.doFetchCharacters().then(data => {
-      this.characters = data;
-    });
+  async created() {
+    // Fetch the base characters from the server
+    const baseCharacters = await this.doFetchCharacters();
+    
+    // Load previously imported characters and sprites from sessionStorage
+    const storedChars = sessionStorage.getItem('composer:imported_characters');
+    const storedSprites = sessionStorage.getItem('composer:imported_sprites');
+    
+    const importedChars = storedChars ? JSON.parse(storedChars) : {};
+    this.importedSprites = storedSprites ? JSON.parse(storedSprites) : {};
+
+    // Combine base characters with imported characters
+    this.characters = { ...baseCharacters, ...importedChars };
   },
 
   methods: {
@@ -76,6 +87,12 @@ export default {
     },
 
     async doFetchSprites(character) {
+      // First, check if the character's sprites were imported and stored locally
+      if (this.importedSprites[character]) {
+        console.log(`Using stored sprites for ${character}`);
+        return Promise.resolve(this.importedSprites[character]);
+      }
+
       // Try /characters/ first
       let response = await window.fetch(`/characters/${character}.json`);
       if (response.ok) {
@@ -98,6 +115,61 @@ export default {
     paragraphIsCommand(text) {
       return text.startsWith("@");
     },
+
+     // In your root component's methods
+
+    doImportCharacterJson() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json';
+          
+        // This arrow function is also important
+        input.onchange = () => { 
+          if (!input.files || input.files.length === 0) return;
+          const file = input.files[0];
+          const reader = new FileReader();
+          
+          // THIS IS THE FIX: Use an arrow function to preserve `this`
+          reader.onload = () => {
+            try {
+              const newCharData = JSON.parse(reader.result);
+              
+              const charId = newCharData.id || file.name.replace(/\.json$/, '');
+              const charName = newCharData.name;
+            
+              if (!charName) {
+                alert('Error: Imported JSON must have a "name" property.');
+                return;
+              }
+            
+              // Now `this` correctly refers to the Vue component
+              this.characters[charId] = charName;
+              this.importedSprites[charId] = newCharData;
+              // Now `this` correctly refers to the Vue component
+            
+              const existingChars = JSON.parse(sessionStorage.getItem('composer:imported_characters')) || {};
+              const existingSprites = JSON.parse(sessionStorage.getItem('composer:imported_sprites')) || {};
+            
+              existingChars[charId] = charName;
+              existingSprites[charId] = newCharData;
+            
+              sessionStorage.setItem('composer:imported_characters', JSON.stringify(existingChars));
+              sessionStorage.setItem('composer:imported_sprites', JSON.stringify(existingSprites));
+            
+              alert(`Character "${charName}" imported successfully!`);
+            
+            } catch (e) {
+              alert('Failed to parse JSON file. Please ensure it is valid.');
+              console.error(e);
+            }
+          };
+          
+          reader.readAsText(file);
+        };
+        
+        input.click();
+      },
+
 
     doExportToCSV() {
       const fileName = "s11_b_queerkumi_a0_d035_m010_010";

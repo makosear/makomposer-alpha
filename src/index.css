@@ -24,6 +24,10 @@ img[src$="#testimony"] {
   object-position: center 65%;
 }
 
+.contain {
+  object-fit: contain;
+}
+
 
 .paragraph .bullet {
   position: relative;
