@@ -83,6 +83,20 @@ export default {
     },
 
     doSelectItem(index) {
+      if (index !== null) {
+        sessionStorage.setItem("composer:windowY", window.scrollY);
+      }
+      if (index === null) {
+        const savedPosition = sessionStorage.getItem("composer:windowY");
+        this.$nextTick(() => {
+          if (savedPosition) {
+            // Use requestAnimationFrame instead of setTimeout
+            requestAnimationFrame(() => {
+              window.scrollTo(0, parseInt(savedPosition, 10) || 0);
+            });
+          }
+        });
+      }
       this.currentItem = index;
     },
 
@@ -286,7 +300,7 @@ export default {
         alert("An error occurred while parsing the markdown. Please check the console for details.");
       }
     },
-
+    // 
     /**
      * Cancels the import process and returns to the main dialogue view.
      */
