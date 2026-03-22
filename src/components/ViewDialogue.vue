@@ -43,11 +43,16 @@ export default {
       @click="$root.doCreateItem(NaN, 'evidence')"
       label="+Evidence"
     />
-    <!--
+    
     <Button 
        @click="$root.doExportToCSV()"  
       label="Export to CSV"
-    /> -->
+    /> 
+
+    <Button
+      @click="$root.doExportToRenpy()"
+      label="Export to Renpy"
+    />
     <Button
       @click="$root.doImportCharacterJson()"
       label = "Import Character Json"
@@ -56,6 +61,11 @@ export default {
     <Button
       @click="$root.doImportFromMarkdown()"
       label="Import from Markdown"
+    />
+
+    <Button
+      @click="$root.doImportFromRawScript()"
+      label="Import from Raw Script"
     />
 
     <div class="grow" />

@@ -5,6 +5,7 @@ import ViewDialogue from "./ViewDialogue.vue";
 import ViewParagraph from "./ViewParagraph.vue";
 import ViewImportMarkdown from "./ViewImportMarkdown.vue"; 
 import JSZip from "jszip"; 
+import { h } from "vue";
 
 export default {
   components: { ViewDialogue, ViewParagraph, ViewImportMarkdown },
@@ -287,6 +288,66 @@ export default {
       this.isImportingMarkdown = true;
     },
 
+    doImportFromRawScript() {
+      this.isImportingMarkdown = true;
+    },
+
+    /**
+     * Parses markdown content into an array of paragraph objects
+     */
+    parseRawScript(markdown) {
+      const lines = markdown.trim().split(/\n\s*\n/);
+      const paragraphs = [];
+      const dialogueRegex = /(.*?) "(.*?)"/;
+
+
+      for (const line of lines) {
+        const trimmedLine = line.trim();
+        if (!trimmedLine) continue;
+
+        const dialogueMatch = trimmedLine.match(dialogueRegex);
+        if (dialogueMatch) {
+          console.log("matched dialogue line:", trimmedLine);
+          const characterName = dialogueMatch[1].trim();
+          const text = dialogueMatch[2].trim();
+          console.log("text:", text);
+
+          if (!characterName) {
+            paragraphs.push(newParagraph('dialogue', text, ''));
+            continue;
+          }
+
+          let characterSpeaking = this.toggleName(characterName);
+          //const filenameToExpressionRegex = /\.\.\/sprites\/([^\/]+)\/([^\/]+)\.png/;
+          //const expression = image.match(filenameToExpressionRegex)?.[2] || "neutro";
+          
+          paragraphs.push(newParagraph('dialogue', text, characterSpeaking, '../sprites/' + characterSpeaking + '/neutro.png'));
+          continue;
+        }
+        
+        paragraphs.push(newParagraph('dialogue', trimmedLine, ''));
+      }
+      return paragraphs;
+    },
+
+    doImportRawScript(rawScriptText) {
+      if (!rawScriptText || !rawScriptText.trim()) {
+        alert("The text area is empty. Please paste some raw script to import.");
+        return;
+      }
+      try {
+        //const newParagraphs = this.parseMarkdown(markdownText);
+        const newParagraphs = this.parseRawScript(rawScriptText);
+        if (window.confirm('This will replace all current paragraphs. Are you sure?')) {
+          this.paragraphs = newParagraphs;
+          this.isImportingMarkdown = false; // Return to the main dialogue view
+        }
+      } catch (error) {
+        console.error("Failed to parse markdown:", error);
+        alert("An error occurred while parsing the markdown. Please check the console for details.");
+      }
+    },
+
     /**
      * Processes the markdown text submitted from the import view.
      * @param {string} markdownText - The text from the import textarea.
@@ -314,6 +375,212 @@ export default {
     cancelMarkdownImport() {
 
       if (confirm('Are you sure you want to go back without saving your changes?')) this.isImportingMarkdown = false;
+    },
+
+    toggleName(name) {
+      const map = {
+        "r":   "reo",
+        "p":   "",
+        "u":   "ushio",
+        "m":   "masateru",
+        "sh":  "shouji",
+        "ke":  "kei",
+        "ka":  "katsuo",
+        "su":  "susumu",
+        "c":   "chihiro",
+        "n":   "naoto",
+        "h":   "hiromasa",
+        "reo": "r",
+        "":    "p",
+        "ushio": "u",
+        "masateru": "m",
+        "shouji": "sh",
+        "kei": "ke",
+        "katsuo": "ka",
+        "susumu": "su",
+        "chihiro": "c",
+        "naoto": "n",
+        "hiromasa": "h"
+      }
+
+      return map[name] || name;
+    },
+
+    doExportToRenpy() {
+      const fileName = "exported_dialogue";
+      let renpyContent = "";
+      const layouts = {
+        1: ["f11"],
+        2: ["f21", "f22"],
+        3: ["f31", "f32", "f33"],
+        4: ["f41", "f42", "f43", "f44"]
+      };
+      let renpyMemory = {
+        history: [],
+        activeCast: [],
+        lastPositions: {},
+        charCount: 1,
+      };
+
+      // Helper: Format text for Ren'Py (escapes quotes)
+      const formatText = (text) => text.replace(/"/g, '\\"');
+
+      // Helper: Update state and return the "show" and "speech" lines
+      const updateRenpyState = (char, expr, pos, text) => {
+        const newState = { char, expr, pos };
+        renpyMemory.history.unshift(newState);
+        if (renpyMemory.history.length > renpyMemory.charCount) {
+          renpyMemory.history.pop();
+        }
+        return `show ${char} ${expr} at ${pos}\n${char} "${formatText(text)}"\n`;
+      };
+    
+      this.paragraphs.forEach(p => {
+      
+        // 1. Handle Non-Dialogue or Unknown Characters
+        const rawName = this.characters[p.characterSpeaking] || "Unknown";
+        if (p.kind !== 'dialogue' || rawName === "Unknown") {
+          // CASE A: Narration, character-less
+          if (p.text.startsWith('\"')) { renpyContent += `p "${formatText(p.text)}"\n`; return;}
+          if (p.text.startsWith("#/")) {
+
+            //CASE B: BGM commands 
+            if (p.text.startsWith("#/bgm ")) {
+              const bgmId = p.text.substring(6).trim();
+              renpyContent += `play music ${bgmId}\n`;
+              return;
+            } 
+            
+            if (p.text.startsWith("#/stopbgm")) {
+              renpyContent += `stop music\n`;
+              return;
+            }
+
+            //CASE C: Number of characters in the scene
+            if (p.text.startsWith("#/char ")) {
+              const charCount = p.text.substring(7).trim();
+              renpyMemory.charCount = charCount;
+              return;
+            }
+
+            //CASE D: Background change
+            if (p.text.startsWith("#/bg ")) {
+              const bgName = p.text.substring(5).trim();
+              renpyContent += `scene ${bgName} with dissolve\n`;
+              return;
+            }
+            return;
+          }
+
+          // CASE E: Default case that is not a command, probably (!) an explicit name tag
+
+          // example of explicit name tags
+          // everyone "Hi!"
+          // appropriate action is to turn the text into
+          // "everyone" "Hi!"
+            if (p.characterSpeaking !== '') {
+              renpyContent += `"${p.characterSpeaking}" "${formatText(p.text)}"\n`;
+              return;
+            }
+            renpyContent += `${p.text}\n`
+            return;
+        }
+      
+        // 2. Extract Metadata
+        const charName = this.toggleName(rawName.toLowerCase());
+        const imgMatch = p.image?.match(/\.\.\/sprites\/([^\/]+)\/([^\/]+)\.png/);
+        const expression = imgMatch?.[2] || "neutro";
+        //let currentPos = renpyMemory.charCount ? 'f11' :
+        //  prev.history.find(h => h.char === charName) ? prev.history.find(h => h.char === charName).pos : prev.history.pop()?.pos || 'f11'
+        //   // Fixed starting position
+
+
+      
+        // 4. Logic Branching
+        const prev = renpyMemory;
+
+        // 1. Get current active cast (excluding the new speaker for a moment)
+        let activeCast = renpyMemory.activeCast || []; 
+
+        // 2. Check if the current speaker is already on stage
+        const existingIndex = activeCast.indexOf(charName);
+
+        if (existingIndex !== -1) {
+            // Speaker is already here. 
+            // Move them to the end of the array so they are considered "most recently active"
+            activeCast.splice(existingIndex, 1);
+            activeCast.push(charName);
+        } else {
+            // New character entering!
+            activeCast.push(charName);
+
+            // If we have more than 3, the one who hasn't spoken in the longest time leaves
+            if (activeCast.length > 3) {
+                const leavingChar = activeCast.shift();
+                const finishPos = 't' + renpyMemory.lastPositions[leavingChar].slice(1);
+                renpyContent += `show ${leavingChar} at ${finishPos}\n`; // Slide them out
+            }
+        }
+
+        // 3. Now, RE-ASSIGN positions for everyone on stage
+        const currentLayout = layouts[activeCast.length];
+        const newPositions = {};
+
+        activeCast.forEach((name, index) => {
+            const pos = currentLayout[index];
+            newPositions[name] = pos; // Store for next turn
+        
+            // Only "show" if the position or expression changed to keep Ren'Py script clean
+            if (renpyMemory.lastPositions[name] !== pos || name === charName) {
+                // If it's the current speaker, we use 'f' (focus), others might use 't' (tcommon)
+                // But based on your file, f21/f22 etc are the standards.
+                renpyContent += `show ${name} ${name === charName ? expression : 'same'} at ${pos}\n`;
+            }
+        });
+
+        // 4. Save state
+        renpyMemory.activeCast = activeCast;
+        renpyMemory.lastPositions = newPositions;
+        renpyContent += `${charName} "${formatText(p.text)}"\n`;
+
+      
+        // Case A: First line of dialogue
+        if (!prev.previousCharacter) {
+          renpyContent += updateRenpyState(charName, expression, currentPos, p.text);
+        } 
+        // Case B: Character Changed
+        else if (prev.previousCharacter !== charName) {
+          // Fix: Handle immutable string for position swap
+          const finishPos = 't' + prev.previousPosition.slice(1);
+
+          renpyContent += `show ${prev.previousCharacter} ${prev.previousExpression} at ${finishPos}\n`;
+          renpyContent += `hide ${prev.previousCharacter} with dissolve \n`;
+          renpyContent += updateRenpyState(charName, expression, currentPos, p.text);
+        } 
+        // Case C: Same Character, Different Expression
+        else if (prev.previousExpression !== expression) {
+          renpyContent += updateRenpyState(charName, expression, prev.previousPosition, p.text);
+        } 
+        // Case D: Same Character, Same Expression (Just dialogue)
+        else {
+          renpyContent += `${charName} "${formatText(p.text)}"\n`;
+        }
+      });
+    
+      this.downloadFile(renpyContent, fileName);
+    },
+
+    // Extracted download logic to keep the main function clean
+    downloadFile(content, fileName) {
+      const blob = new Blob([content], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${fileName}.rpy`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     },
 
     doExportToCSV() {
