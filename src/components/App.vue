@@ -306,10 +306,8 @@ export default {
 
         const dialogueMatch = trimmedLine.match(dialogueRegex);
         if (dialogueMatch) {
-          console.log("matched dialogue line:", trimmedLine);
           const characterName = dialogueMatch[1].trim();
           const text = dialogueMatch[2].trim();
-          console.log("text:", text);
 
           if (!characterName) {
             paragraphs.push(newParagraph('dialogue', text, ''));
@@ -410,6 +408,8 @@ export default {
       let renpyContent = "";
       let renpyMemory = {
         charCount: 1,
+        activeCast: [],
+        nextActivePos: 'f11',
         previousCharacter: null,
         previousExpression: null,
         previousPosition: null,
@@ -417,21 +417,61 @@ export default {
         secondToLastExpression: null,
         secondToLastPosition: null,
       };
-
+      // HELPER FUNCTIONS
       // Helper: Format text for Ren'Py (escapes quotes)
       const formatText = (text) => text.replace(/"/g, '\\"');
 
-      // Helper: Update state and return the "show" and "speech" lines
-      const updateRenpyState = (char, expr, pos, text) => {
-        renpyMemory.secondToLastCharacter = renpyMemory.previousCharacter;
-        renpyMemory.secondToLastExpression = renpyMemory.previousExpression;
-        renpyMemory.secondToLastPosition = renpyMemory.previousPosition;
-        renpyMemory.previousCharacter = char;
-        renpyMemory.previousExpression = expr;
-        renpyMemory.previousPosition = pos;
-        return `show ${char} ${expr} at ${pos}\n${char} "${formatText(text)}"\n`;
+      const isLastElement = (array, element) => {
+          if (array.length === 0) {
+            return false; 
+          }
+          const lastElement = array[array.length - 1];
+          return lastElement === element;
+      }
+
+      /** @function * Updates old system of saving previous character, 
+       ** adds character to activeCast, 
+       ** if character is already an actor, maintain previous position, add to the end of queue
+       ** if the new actor has the same char, position and expression as previous return only speech
+       ** if its not the same character as previous line, return popDown AND
+       ** and return the "show" and "speech" lines */
+      const updateRenpyMemory = (char, expr, pos, text) => {
+
+        const cast = renpyMemory.activeCast;
+        const index = cast.findIndex(actor => actor.char === char); //Tries to find the character on stage
+        const prev = index !== -1 ? cast[index] : null;
+        const maintainPos = prev ? prev.pos : pos; //If character on stage, remain old position, otherwise new position
+        const newActor = { char, expr, pos: maintainPos, text };
+
+        const isLastToTalk = prev ? isLastElement(cast, prev) : false; //If the character is already on stage, check if they are the last one to talk
+
+        if (prev) cast.splice(index, 1);
+        cast.push(newActor);
+
+        const unstagedActor = cast.length > renpyMemory.charCount ? cast.shift() : null; //If adding the new actor exceeds charCount, remove the oldest one 
+
+        const popDownAndHide = unstagedActor ? `# unstagedActor\nshow ${unstagedActor.char} ${unstagedActor.expr} at t${unstagedActor.pos.slice(1)}\nhide ${unstagedActor.char} with dissolve\n` : '';
+
+        //const lastActor = cast[cast.length - 1];
+
+        cast[cast.length - 1].pos = unstagedActor ? unstagedActor.pos : cast[cast.length - 1].pos; //If we had to remove an actor, the new actor takes their position
+        const finalPos = cast[cast.length - 1].pos; //The position that the new actor will take on stage, either the old position of the character if they were already on stage, or the new position defined in the script
+
+        //STATE CHANGED: New actor on stage OR Actor has a new expresion OR Actor has a new position OR Actor was not the last one to talk
+        const stateChanged = !prev || prev.expr !== expr || prev.pos !== pos || !isLastToTalk;
+        const lastActor = cast.length > 1 ? cast[cast.length - 2] : null;
+        if (lastActor === null) console.log(lastActor);
+        const popDown = isLastToTalk || lastActor === null ? '' : `#!isLastToTalk\nshow ${lastActor?.char} ${lastActor?.expr} at t${lastActor?.pos.slice(1)}\n`;
+        const dialogue = `${char} "${formatText(text)}"\n`;
+
+        const previous = popDownAndHide ? popDownAndHide + popDown : popDown;
+
+        return stateChanged 
+          ? `${previous}show ${char} ${expr} at ${finalPos}\n${dialogue}` 
+          : dialogue;
       };
     
+      // MAIN LOGIC: iterate through paragraphs and paste onto the .rpy file
       this.paragraphs.forEach(p => {
       
         // 2. Handle Non-Dialogue or Unknown Characters
@@ -458,7 +498,14 @@ export default {
             //CASE C: Number of characters in the scene
             if (p.text.startsWith("#/char ")) {
               const charCount = p.text.substring(7).trim();
+              renpyContent += `# charCount changed from ${renpyMemory.charCount} to ${charCount}\n`;
+              const previousCharCount = String(+renpyMemory.charCount + 1); //Add one to the previous char count to account for the fact that the new character will be added after this line is processed, so the new char count takes effect on the next line
               renpyMemory.charCount = charCount;
+              renpyMemory.activeCast?.forEach(actor => {
+                renpyContent += `show ${actor.char} ${actor.expr} at t${charCount}${actor.pos.slice(2)}\n`;
+                actor.pos = `f${charCount}${actor.pos.slice(2)}`;
+              })
+              renpyMemory.nextActivePos = 'f' + charCount + previousCharCount; //Resets position of new characters to the default for the current char count
               return;
             }
 
@@ -489,31 +536,10 @@ export default {
         const charName = this.toggleName(rawName.toLowerCase());
         const imgMatch = p.image?.match(/\.\.\/sprites\/([^\/]+)\/([^\/]+)\.png/);
         const expression = imgMatch?.[2] || "neutro";
-        const currentPos = 'f11'; // Fixed starting position
       
         // 4. Logic Branching
-      
-        // Case A: First line of dialogue
-        if (!renpyMemory.previousCharacter) {
-          renpyContent += updateRenpyState(charName, expression, currentPos, p.text);
-        } 
-        // Case B: Character Changed
-        else if (renpyMemory.previousCharacter !== charName) {
-          // Fix: Handle immutable string for position swap
-          const finishPos = 't' + renpyMemory.previousPosition.slice(1);
 
-          renpyContent += `show ${renpyMemory.previousCharacter} ${renpyMemory.previousExpression} at ${finishPos}\n`;
-          renpyContent += `hide ${renpyMemory.previousCharacter} with dissolve \n`;
-          renpyContent += updateRenpyState(charName, expression, currentPos, p.text);
-        } 
-        // Case C: Same Character, Different Expression
-        else if (renpyMemory.previousExpression !== expression) {
-          renpyContent += updateRenpyState(charName, expression, renpyMemory.previousPosition, p.text);
-        } 
-        // Case D: Same Character, Same Expression (Just dialogue)
-        else {
-          renpyContent += `${charName} "${formatText(p.text)}"\n`;
-        }
+        renpyContent += updateRenpyMemory(charName, expression, renpyMemory.nextActivePos, p.text);
       });
     
       this.downloadFile(renpyContent, fileName);
