@@ -1,0 +1,6 @@
+{
+  "name": "naoto",
+  "sprites": {
+    "naoto.png": "../sprites/naoto/neutro.png"
+  }
+}

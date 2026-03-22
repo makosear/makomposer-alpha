@@ -1,0 +1,15 @@
+{
+  "name": "ange",
+  "sprites": {
+    "an cho.png": "../sprites/ange/an cho.png",
+    "an fe.png": "../sprites/ange/an fe.png",
+    "an its.png": "../sprites/ange/an its.png",
+    "an me.png": "../sprites/ange/an me.png",
+    "an ne.png": "../sprites/ange/an ne.png",
+    "an ra.png": "../sprites/ange/an ra.png",
+    "an se.png": "../sprites/ange/an se.png",
+    "an sur.png": "../sprites/ange/an sur.png",
+    "an thi.png": "../sprites/ange/an thi.png",
+    "an tri.png": "../sprites/ange/an tri.png"
+  }
+}

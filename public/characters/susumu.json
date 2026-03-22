@@ -1,0 +1,6 @@
+{
+  "name": "susumu",
+  "sprites": {
+    "susumu.png": "../sprites/susumu/neutro.png"
+  }
+}

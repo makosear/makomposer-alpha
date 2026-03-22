@@ -5,7 +5,6 @@
   "byakuya": "Byakuya Togami",
   "celes": "Celestia Ludenberg",
   "chiaki": "Chiaki Nanami",
-  "chihiro": "Chihiro Fujisaki",
   "fuyuhiko": "Fuyuhiko Kuzuryuu",
   "fuyuhiko_nopatch": "Fuyuhiko Kuzuryuu (w/o eyepatch)",
   "genocider": "Genocider Shou",
@@ -172,5 +171,15 @@
   "organizer5": "ORGANIZER5",
   "organizer6": "ORGANIZER6",
   "mob_boy2": "MOB_BOY2",
-  "futulum_girl": "FUTULUM_GIRL"
+  "futulum_girl": "FUTULUM_GIRL",
+  "chihiro": "Chihiro",
+  "hiromasa": "Hiromasa",
+  "ushio": "Ushio",
+  "reo": "Reo",
+  "katsuo": "Katsuo",
+  "kei": "Kei",
+  "masateru": "Masateru",
+  "naoto": "Naoto",
+  "shouji": "Shouji",
+  "susumu": "Susumu"
   }

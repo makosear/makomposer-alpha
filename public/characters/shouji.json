@@ -1,0 +1,6 @@
+{
+  "name": "shouji",
+  "sprites": {
+    "shoujitransparent.png": "../sprites/shouji/neutro.png"
+  }
+}

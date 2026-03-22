@@ -1,0 +1,6 @@
+{
+  "name": "iwao",
+  "sprites": {
+    "iwao.png": "../sprites/iwao/iwao.png"
+  }
+}

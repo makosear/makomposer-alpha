@@ -1,0 +1,11 @@
+{
+  "name": "kei",
+  "sprites": {
+    "ke fe.png": "../sprites/kei/feliz.png",
+    "ke me.png": "../sprites/kei/medo.png",
+    "ke ra.png": "../sprites/kei/raiva.png",
+    "ke se.png": "../sprites/kei/serio.png",
+    "ke sur.png": "../sprites/kei/surpresa.png",
+    "ke tri.png": "../sprites/kei/triste.png"
+  }
+}

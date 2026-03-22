@@ -1,0 +1,15 @@
+{
+  "name": "juuza",
+  "sprites": {
+    "j cho.png": "../sprites/juuza/j cho.png",
+    "j fe.png": "../sprites/juuza/j fe.png",
+    "j its.png": "../sprites/juuza/j its.png",
+    "j me.png": "../sprites/juuza/j me.png",
+    "j ne.png": "../sprites/juuza/j ne.png",
+    "j ra.png": "../sprites/juuza/j ra.png",
+    "j se.png": "../sprites/juuza/j se.png",
+    "j sur.png": "../sprites/juuza/j sur.png",
+    "j thi.png": "../sprites/juuza/j thi.png",
+    "j tri.png": "../sprites/juuza/j tri.png"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "hiromasa",
+  "sprites": {
+    "hiromasa.png": "../sprites/hiromasa/neutro.png"
+  }
+}
