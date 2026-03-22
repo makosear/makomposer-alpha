@@ -409,166 +409,104 @@ export default {
     doExportToRenpy() {
       const fileName = "exported_dialogue";
       let renpyContent = "";
+
       const layouts = {
         1: ["f11"],
         2: ["f21", "f22"],
         3: ["f31", "f32", "f33"],
         4: ["f41", "f42", "f43", "f44"]
       };
+    
       let renpyMemory = {
-        history: [],
         activeCast: [],
         lastPositions: {},
-        charCount: 1,
-      };
-
-      // Helper: Format text for Ren'Py (escapes quotes)
-      const formatText = (text) => text.replace(/"/g, '\\"');
-
-      // Helper: Update state and return the "show" and "speech" lines
-      const updateRenpyState = (char, expr, pos, text) => {
-        const newState = { char, expr, pos };
-        renpyMemory.history.unshift(newState);
-        if (renpyMemory.history.length > renpyMemory.charCount) {
-          renpyMemory.history.pop();
-        }
-        return `show ${char} ${expr} at ${pos}\n${char} "${formatText(text)}"\n`;
+        lastExpressions: {},
+        charCount: 1, // Default to 1
       };
     
+      const formatText = (text) => text.replace(/"/g, '\\"');
+    
       this.paragraphs.forEach(p => {
-      
-        // 1. Handle Non-Dialogue or Unknown Characters
         const rawName = this.characters[p.characterSpeaking] || "Unknown";
+      
+        // --- 1. COMMAND & NARRATION HANDLER ---
         if (p.kind !== 'dialogue' || rawName === "Unknown") {
-          // CASE A: Narration, character-less
-          if (p.text.startsWith('\"')) { renpyContent += `p "${formatText(p.text)}"\n`; return;}
           if (p.text.startsWith("#/")) {
-
-            //CASE B: BGM commands 
-            if (p.text.startsWith("#/bgm ")) {
-              const bgmId = p.text.substring(6).trim();
-              renpyContent += `play music ${bgmId}\n`;
-              return;
-            } 
-            
-            if (p.text.startsWith("#/stopbgm")) {
-              renpyContent += `stop music\n`;
-              return;
-            }
-
-            //CASE C: Number of characters in the scene
-            if (p.text.startsWith("#/char ")) {
-              const charCount = p.text.substring(7).trim();
-              renpyMemory.charCount = charCount;
-              return;
-            }
-
-            //CASE D: Background change
-            if (p.text.startsWith("#/bg ")) {
-              const bgName = p.text.substring(5).trim();
-              renpyContent += `scene ${bgName} with dissolve\n`;
-              return;
+            const cmd = p.text.toLowerCase();
+            if (cmd.startsWith("#/bgm ")) renpyContent += `play music ${cmd.substring(6).trim()}\n`;
+            if (cmd.startsWith("#/stopbgm")) renpyContent += `stop music\n`;
+            if (cmd.startsWith("#/bg ")) renpyContent += `scene ${cmd.substring(5).trim()} with dissolve\n`;
+            if (cmd.startsWith("#/char ")) {
+              const newCharCount = parseInt(cmd.substring(7).trim()) || 1;
+              if (newCharCount !== renpyMemory.charCount) {
+                renpyMemory.charCount = newCharCount;
+                // Optionally, you could add a comment in the output to indicate character count change
+                renpyContent += `# Set character count to ${newCharCount}\n`;
+              }
             }
             return;
           }
 
-          // CASE E: Default case that is not a command, probably (!) an explicit name tag
-
-          // example of explicit name tags
-          // everyone "Hi!"
-          // appropriate action is to turn the text into
-          // "everyone" "Hi!"
-            if (p.characterSpeaking !== '') {
+          // Generic Narration
+          if (p.characterSpeaking !== '' && p.characterSpeaking !== undefined) {
               renpyContent += `"${p.characterSpeaking}" "${formatText(p.text)}"\n`;
-              return;
-            }
-            renpyContent += `${p.text}\n`
-            return;
+          } else {
+              renpyContent += `p "${formatText(p.text)}"\n`;
+          }
+          return;
         }
       
-        // 2. Extract Metadata
+        // --- 2. DIALOGUE & TRANSITION LOGIC ---
         const charName = this.toggleName(rawName.toLowerCase());
         const imgMatch = p.image?.match(/\.\.\/sprites\/([^\/]+)\/([^\/]+)\.png/);
         const expression = imgMatch?.[2] || "neutro";
-        //let currentPos = renpyMemory.charCount ? 'f11' :
-        //  prev.history.find(h => h.char === charName) ? prev.history.find(h => h.char === charName).pos : prev.history.pop()?.pos || 'f11'
-        //   // Fixed starting position
-
-
       
-        // 4. Logic Branching
-        const prev = renpyMemory;
-
-        // 1. Get current active cast (excluding the new speaker for a moment)
-        let activeCast = renpyMemory.activeCast || []; 
-
-        // 2. Check if the current speaker is already on stage
+        // Manage Active Cast
+        let activeCast = renpyMemory.activeCast;
         const existingIndex = activeCast.indexOf(charName);
-
+      
         if (existingIndex !== -1) {
-            // Speaker is already here. 
-            // Move them to the end of the array so they are considered "most recently active"
-            activeCast.splice(existingIndex, 1);
-            activeCast.push(charName);
+          // Character is already there, move to "most recently active"
+          activeCast.splice(existingIndex, 1);
+          activeCast.push(charName);
         } else {
-            // New character entering!
-            activeCast.push(charName);
-
-            // If we have more than 3, the one who hasn't spoken in the longest time leaves
-            if (activeCast.length > 3) {
-                const leavingChar = activeCast.shift();
-                const finishPos = 't' + renpyMemory.lastPositions[leavingChar].slice(1);
-                renpyContent += `show ${leavingChar} at ${finishPos}\n`; // Slide them out
-            }
+          activeCast.push(charName);
+          // Remove oldest if exceeding set character count
+          if (activeCast.length > renpyMemory.charCount) {
+            const leavingChar = activeCast.shift();
+            const lastPos = renpyMemory.lastPositions[leavingChar] || "f11";
+            const exitPos = 't' + lastPos.slice(1);
+            renpyContent += `show ${leavingChar} at ${exitPos}\n`; 
+            renpyContent += `hide ${leavingChar} with dissolve\n`;
+          }
         }
-
-        // 3. Now, RE-ASSIGN positions for everyone on stage
-        const currentLayout = layouts[activeCast.length];
+      
+        // --- 3. RENDER "SHOW" COMMANDS ---
+        const currentLayout = layouts[activeCast.length] || layouts[1];
         const newPositions = {};
-
+      
         activeCast.forEach((name, index) => {
-            const pos = currentLayout[index];
-            newPositions[name] = pos; // Store for next turn
-        
-            // Only "show" if the position or expression changed to keep Ren'Py script clean
-            if (renpyMemory.lastPositions[name] !== pos || name === charName) {
-                // If it's the current speaker, we use 'f' (focus), others might use 't' (tcommon)
-                // But based on your file, f21/f22 etc are the standards.
-                renpyContent += `show ${name} ${name === charName ? expression : 'same'} at ${pos}\n`;
-            }
-        });
+          const pos = currentLayout[index];
+          const isCurrentSpeaker = (name === charName);
+          const exprToUse = isCurrentSpeaker ? expression : (renpyMemory.lastExpressions[name] || "neutro");
 
-        // 4. Save state
+          // Only output 'show' if position OR expression changed, or if they are the new speaker
+          if (renpyMemory.lastPositions[name] !== pos || (isCurrentSpeaker && renpyMemory.lastExpressions[name] !== expression)) {
+            renpyContent += `show ${name} ${exprToUse} at ${pos}\n`;
+          }
+
+          newPositions[name] = pos;
+          renpyMemory.lastExpressions[name] = exprToUse;
+        });
+      
+        // --- 4. OUTPUT SPEECH & SAVE STATE ---
+        renpyContent += `${charName} "${formatText(p.text)}"\n`;
         renpyMemory.activeCast = activeCast;
         renpyMemory.lastPositions = newPositions;
-        renpyContent += `${charName} "${formatText(p.text)}"\n`;
-
-      
-        // Case A: First line of dialogue
-        if (!prev.previousCharacter) {
-          renpyContent += updateRenpyState(charName, expression, currentPos, p.text);
-        } 
-        // Case B: Character Changed
-        else if (prev.previousCharacter !== charName) {
-          // Fix: Handle immutable string for position swap
-          const finishPos = 't' + prev.previousPosition.slice(1);
-
-          renpyContent += `show ${prev.previousCharacter} ${prev.previousExpression} at ${finishPos}\n`;
-          renpyContent += `hide ${prev.previousCharacter} with dissolve \n`;
-          renpyContent += updateRenpyState(charName, expression, currentPos, p.text);
-        } 
-        // Case C: Same Character, Different Expression
-        else if (prev.previousExpression !== expression) {
-          renpyContent += updateRenpyState(charName, expression, prev.previousPosition, p.text);
-        } 
-        // Case D: Same Character, Same Expression (Just dialogue)
-        else {
-          renpyContent += `${charName} "${formatText(p.text)}"\n`;
-        }
       });
     
       this.downloadFile(renpyContent, fileName);
-    },
+    },  
 
     // Extracted download logic to keep the main function clean
     downloadFile(content, fileName) {
