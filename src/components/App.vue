@@ -82,6 +82,13 @@ export default {
       }
     },
 
+    handleTextAreaKeydown(index, $event) {
+      if ($event.key === "Enter" && $event.ctrlKey) {
+        $event.preventDefault();
+        this.doCreateItem(index + 1);
+      }
+    },
+
     doSelectItem(index) {
       if (index !== null) {
         sessionStorage.setItem("composer:windowY", window.scrollY);

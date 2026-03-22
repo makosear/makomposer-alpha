@@ -69,6 +69,7 @@ export default {
       <textarea 
         class="h-24 min-h-full p-1 grow text-sm ring-1 ring-slate-400 rounded-sm bg-transparent" 
         v-model="text" 
+        @keydown="$root.handleTextAreaKeydown(index, $event)"
       />
     </div>
 
