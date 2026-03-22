@@ -439,6 +439,8 @@ export default {
         if (p.kind !== 'dialogue' || rawName === "Unknown") {
           // CASE A: Narration, character-less
           if (p.text.startsWith('\"')) { renpyContent += `p "${formatText(p.text)}"\n`; return;}
+          
+          // COMMANDS
           if (p.text.startsWith("#/")) {
 
             //CASE B: BGM commands 
@@ -469,7 +471,7 @@ export default {
             return;
           }
 
-          // CASE E: Default case that is not a command, probably (!) an explicit name tag
+          // CASE E: Default case is probably (!) an explicit name tag
 
           // example of explicit name tags
           // everyone "Hi!"
@@ -490,24 +492,23 @@ export default {
         const currentPos = 'f11'; // Fixed starting position
       
         // 4. Logic Branching
-        const prev = renpyMemory;
       
         // Case A: First line of dialogue
-        if (!prev.previousCharacter) {
+        if (!renpyMemory.previousCharacter) {
           renpyContent += updateRenpyState(charName, expression, currentPos, p.text);
         } 
         // Case B: Character Changed
-        else if (prev.previousCharacter !== charName) {
+        else if (renpyMemory.previousCharacter !== charName) {
           // Fix: Handle immutable string for position swap
-          const finishPos = 't' + prev.previousPosition.slice(1);
+          const finishPos = 't' + renpyMemory.previousPosition.slice(1);
 
-          renpyContent += `show ${prev.previousCharacter} ${prev.previousExpression} at ${finishPos}\n`;
-          renpyContent += `hide ${prev.previousCharacter} with dissolve \n`;
+          renpyContent += `show ${renpyMemory.previousCharacter} ${renpyMemory.previousExpression} at ${finishPos}\n`;
+          renpyContent += `hide ${renpyMemory.previousCharacter} with dissolve \n`;
           renpyContent += updateRenpyState(charName, expression, currentPos, p.text);
         } 
         // Case C: Same Character, Different Expression
-        else if (prev.previousExpression !== expression) {
-          renpyContent += updateRenpyState(charName, expression, prev.previousPosition, p.text);
+        else if (renpyMemory.previousExpression !== expression) {
+          renpyContent += updateRenpyState(charName, expression, renpyMemory.previousPosition, p.text);
         } 
         // Case D: Same Character, Same Expression (Just dialogue)
         else {
