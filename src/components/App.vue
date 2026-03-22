@@ -17,9 +17,6 @@ export default {
 
       importedSprites: {},
 
-      /** @type {f11 | t11 | f21 | t21 | f22 | t22} */
-      renpyMemory: {},
-
       /** @type {import("../paragraph").Paragraph[]} */
       paragraphs: this.initialParagraphs.map(obj =>
         newParagraph(obj.kind, obj.text, obj.characterSpeaking, obj.image)
@@ -411,18 +408,27 @@ export default {
     doExportToRenpy() {
       const fileName = "exported_dialogue";
       let renpyContent = "";
+      let renpyMemory = {
+        charCount: 1,
+        previousCharacter: null,
+        previousExpression: null,
+        previousPosition: null,
+        secondToLastCharacter: null,
+        secondToLastExpression: null,
+        secondToLastPosition: null,
+      };
 
       // Helper: Format text for Ren'Py (escapes quotes)
       const formatText = (text) => text.replace(/"/g, '\\"');
 
       // Helper: Update state and return the "show" and "speech" lines
       const updateRenpyState = (char, expr, pos, text) => {
-        this.renpyMemory.secondToLastCharacter = this.renpyMemory.previousCharacter;
-        this.renpyMemory.secondToLastExpression = this.renpyMemory.previousExpression;
-        this.renpyMemory.secondToLastPosition = this.renpyMemory.previousPosition;
-        this.renpyMemory.previousCharacter = char;
-        this.renpyMemory.previousExpression = expr;
-        this.renpyMemory.previousPosition = pos;
+        renpyMemory.secondToLastCharacter = renpyMemory.previousCharacter;
+        renpyMemory.secondToLastExpression = renpyMemory.previousExpression;
+        renpyMemory.secondToLastPosition = renpyMemory.previousPosition;
+        renpyMemory.previousCharacter = char;
+        renpyMemory.previousExpression = expr;
+        renpyMemory.previousPosition = pos;
         return `show ${char} ${expr} at ${pos}\n${char} "${formatText(text)}"\n`;
       };
     
@@ -450,7 +456,7 @@ export default {
             //CASE C: Number of characters in the scene
             if (p.text.startsWith("#/char ")) {
               const charCount = p.text.substring(7).trim();
-              this.renpyMemory.charCount = charCount;
+              renpyMemory.charCount = charCount;
               return;
             }
 
@@ -484,7 +490,7 @@ export default {
         const currentPos = 'f11'; // Fixed starting position
       
         // 4. Logic Branching
-        const prev = this.renpyMemory;
+        const prev = renpyMemory;
       
         // Case A: First line of dialogue
         if (!prev.previousCharacter) {
