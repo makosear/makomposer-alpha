@@ -1,11 +1,12 @@
 {
   "name": "kei",
   "sprites": {
-    "ke fe.png": "../sprites/kei/feliz.png",
-    "ke me.png": "../sprites/kei/medo.png",
-    "ke ra.png": "../sprites/kei/raiva.png",
-    "ke se.png": "../sprites/kei/serio.png",
-    "ke sur.png": "../sprites/kei/surpresa.png",
-    "ke tri.png": "../sprites/kei/triste.png"
+    "feliz.png": "../sprites/kei/feliz.png",
+    "ke neutro.png": "../sprites/kei/ke neutro.png",
+    "medo.png": "../sprites/kei/medo.png",
+    "neutro.png": "../sprites/kei/neutro.png",
+    "raiva.png": "../sprites/kei/raiva.png",
+    "surpresa.png": "../sprites/kei/surpresa.png",
+    "triste.png": "../sprites/kei/triste.png"
   }
 }

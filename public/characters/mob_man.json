@@ -1,8 +1,0 @@
-{
-  "name": "mob_man",
-  "sprites": {
-    "1010.png": "../sprites/t_pic_chr211_1010.png",
-    "1020.png": "../sprites/t_pic_chr211_1020.png",
-    "1040.png": "../sprites/t_pic_chr211_1040.png"
-  }
-}

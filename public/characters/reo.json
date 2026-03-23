@@ -1,6 +1,30 @@
 {
   "name": "reo",
   "sprites": {
-    "reo.png": "../sprites/reo/neutro.png"
+    "neutro.png": "../sprites/reo/neutro.png",
+    "r admiro.png": "../sprites/reo/r admiro.png",
+    "r contemplando.png": "../sprites/reo/r contemplando.png",
+    "r corado.png": "../sprites/reo/r corado.png",
+    "r desespero.png": "../sprites/reo/r desespero.png",
+    "r embarrassed.png": "../sprites/reo/r embarrassed.png",
+    "r espanto.png": "../sprites/reo/r espanto.png",
+    "r estrela.png": "../sprites/reo/r estrela.png",
+    "r fala.png": "../sprites/reo/r fala.png",
+    "r feliz.png": "../sprites/reo/r feliz.png",
+    "r finge.png": "../sprites/reo/r finge.png",
+    "r fumble.png": "../sprites/reo/r fumble.png",
+    "r insincero.png": "../sprites/reo/r insincero.png",
+    "r irritado.png": "../sprites/reo/r irritado.png",
+    "r medo.png": "../sprites/reo/r medo.png",
+    "r neutro.png": "../sprites/reo/r neutro.png",
+    "r pensando.png": "../sprites/reo/r pensando.png",
+    "r quirky.png": "../sprites/reo/r quirky.png",
+    "r raiva.png": "../sprites/reo/r raiva.png",
+    "r reclama.png": "../sprites/reo/r reclama.png",
+    "r serio.png": "../sprites/reo/r serio.png",
+    "r surpresa.png": "../sprites/reo/r surpresa.png",
+    "r triste.png": "../sprites/reo/r triste.png",
+    "r uppity.png": "../sprites/reo/r uppity.png",
+    "r waah.png": "../sprites/reo/r waah.png"
   }
 }

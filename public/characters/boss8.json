@@ -1,7 +1,0 @@
-{
-  "name": "boss8",
-  "sprites": {
-    "1000.png": "../sprites/t_pic_chr108_1000.png",
-    "1090.png": "../sprites/t_pic_chr108_1090.png"
-  }
-}

@@ -47,7 +47,7 @@ export default {
         return 'w-32 h-24 object-cover ring-1 ring-slate-400  rounded-sm object_position_center_shoma';
       }
       // Default fallback
-      return 'w-32 h-24 object-cover ring-1 ring-slate-400  rounded-sm object_position_center';
+      return 'w-full h-full object-cover object_position_center';
     },
   },
 };
@@ -55,17 +55,17 @@ export default {
 
 <template>
   <div class="paragraph mx-1 p-1 grid grid-cols-paragraph gap-2 rounded-md">
-
     <div v-if="item.kind == 'dialogue'" class="flex gap-1">
-      <img v-if="item.image" 
-        @click="$root.doSelectItem(index)" 
-        :src="item.image" 
-        :class="imageClass"
-      />
-      <button v-else 
-        class="w-32 h-24 text-2xl ring-1 ring-slate-400 rounded-sm" 
-        @click="$root.doSelectItem(index)">&#8943;</button>
-
+      <div class="w-32 h-24 overflow-hidden ring-1 ring-slate-400 rounded-sm">
+        <img v-if="item.image" 
+          @click="$root.doSelectItem(index)" 
+          :src="item.image" 
+          :class="imageClass"
+        />
+        <button v-else 
+          class="w-32 h-24 text-2xl ring-1 ring-slate-400 rounded-sm" 
+          @click="$root.doSelectItem(index)">&#8943;</button>
+        </div>
       <textarea 
         class="h-24 min-h-full p-1 grow text-sm ring-1 ring-slate-400 rounded-sm bg-transparent" 
         v-model="text" 

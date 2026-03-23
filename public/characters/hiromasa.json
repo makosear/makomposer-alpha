@@ -1,6 +1,13 @@
 {
   "name": "hiromasa",
   "sprites": {
-    "hiromasa.png": "../sprites/hiromasa/neutro.png"
+    "h aceita.png": "../sprites/hiromasa/h aceita.png",
+    "h confuso.png": "../sprites/hiromasa/h confuso.png",
+    "h feliz.png": "../sprites/hiromasa/h feliz.png",
+    "h genuino.png": "../sprites/hiromasa/h genuino.png",
+    "h neutro.png": "../sprites/hiromasa/h neutro.png",
+    "h raiva.png": "../sprites/hiromasa/h raiva.png",
+    "h suporte.png": "../sprites/hiromasa/h suporte.png",
+    "neutro.png": "../sprites/hiromasa/neutro.png"
   }
 }

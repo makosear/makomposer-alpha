@@ -409,13 +409,7 @@ export default {
       let renpyMemory = {
         charCount: 1,
         activeCast: [],
-        nextActivePos: 'f11',
-        previousCharacter: null,
-        previousExpression: null,
-        previousPosition: null,
-        secondToLastCharacter: null,
-        secondToLastExpression: null,
-        secondToLastPosition: null,
+        nextActivePos: 'f11'
       };
       // HELPER FUNCTIONS
       // Helper: Format text for Ren'Py (escapes quotes)
@@ -534,8 +528,8 @@ export default {
       
         // 3. Extract Metadata
         const charName = this.toggleName(rawName.toLowerCase());
-        const imgMatch = p.image?.match(/\.\.\/sprites\/([^\/]+)\/([^\/]+)\.png/);
-        const expression = imgMatch?.[2] || "neutro";
+        const imgMatch = p.image?.match(/\.\.\/sprites\/([^\/]+)\/([^\/]+) ([^\/]+)\.png/);
+        const expression = imgMatch?.[3] || "neutro";
       
         // 4. Logic Branching
 

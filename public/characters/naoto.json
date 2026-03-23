@@ -1,6 +1,17 @@
 {
   "name": "naoto",
   "sprites": {
-    "naoto.png": "../sprites/naoto/neutro.png"
+    "feliz.png": "../sprites/naoto/feliz.png",
+    "medo.png": "../sprites/naoto/medo.png",
+    "n feliz.png": "../sprites/naoto/n feliz.png",
+    "n medo.png": "../sprites/naoto/n medo.png",
+    "n neutro.png": "../sprites/naoto/n neutro.png",
+    "n raiva.png": "../sprites/naoto/n raiva.png",
+    "n surpresa.png": "../sprites/naoto/n surpresa.png",
+    "n triste.png": "../sprites/naoto/n triste.png",
+    "neutro.png": "../sprites/naoto/neutro.png",
+    "raiva.png": "../sprites/naoto/raiva.png",
+    "surpresa.png": "../sprites/naoto/surpresa.png",
+    "triste.png": "../sprites/naoto/triste.png"
   }
 }

@@ -1,11 +1,11 @@
 {
   "name": "katsuo",
   "sprites": {
-    "katmedo.png": "../sprites/katsuo/medo.png",
-    "katraiva.png": "../sprites/katsuo/raiva.png",
-    "katserio.png": "../sprites/katsuo/serio.png",
-    "katsuofeliz.png": "../sprites/katsuo/feliz.png",
-    "katsurpresa.png": "../sprites/katsuo/surpresa.png",
-    "kattriste.png": "../sprites/katsuo/triste.png"
+    "feliz.png": "../sprites/katsuo/feliz.png",
+    "medo.png": "../sprites/katsuo/medo.png",
+    "raiva.png": "../sprites/katsuo/raiva.png",
+    "serio.png": "../sprites/katsuo/serio.png",
+    "surpresa.png": "../sprites/katsuo/surpresa.png",
+    "triste.png": "../sprites/katsuo/triste.png"
   }
 }

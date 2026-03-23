@@ -1,6 +1,17 @@
 {
   "name": "chihiro",
   "sprites": {
-    "chihiro.png": "../sprites/chihiro/neutro.png"
+    "c feliz.png": "../sprites/chihiro/c feliz.png",
+    "c medo.png": "../sprites/chihiro/c medo.png",
+    "c neutro.png": "../sprites/chihiro/c neutro.png",
+    "c raiva.png": "../sprites/chihiro/c raiva.png",
+    "c surpresa.png": "../sprites/chihiro/c surpresa.png",
+    "c triste.png": "../sprites/chihiro/c triste.png",
+    "feliz.png": "../sprites/chihiro/feliz.png",
+    "medo.png": "../sprites/chihiro/medo.png",
+    "neutro.png": "../sprites/chihiro/neutro.png",
+    "raiva.png": "../sprites/chihiro/raiva.png",
+    "surpresa.png": "../sprites/chihiro/surpresa.png",
+    "triste.png": "../sprites/chihiro/triste.png"
   }
 }

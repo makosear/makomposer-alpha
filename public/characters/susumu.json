@@ -1,6 +1,12 @@
 {
   "name": "susumu",
   "sprites": {
-    "susumu.png": "../sprites/susumu/neutro.png"
+    "neutro.png": "../sprites/susumu/neutro.png",
+    "su feliz.png": "../sprites/susumu/su feliz.png",
+    "su medo.png": "../sprites/susumu/su medo.png",
+    "su neutro.png": "../sprites/susumu/su neutro.png",
+    "su raiva.png": "../sprites/susumu/su raiva.png",
+    "su surpresa.png": "../sprites/susumu/su surpresa.png",
+    "su triste.png": "../sprites/susumu/su triste.png"
   }
 }

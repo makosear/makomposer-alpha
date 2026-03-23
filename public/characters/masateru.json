@@ -1,6 +1,18 @@
 {
   "name": "masateru",
   "sprites": {
-    "masateru.png": "../sprites/masateru/neutro.png"
+    "m amused.png": "../sprites/masateru/m amused.png",
+    "m desconforto.png": "../sprites/masateru/m desconforto.png",
+    "m feliz.png": "../sprites/masateru/m feliz.png",
+    "m flerte.png": "../sprites/masateru/m flerte.png",
+    "m genuino.png": "../sprites/masateru/m genuino.png",
+    "m medo.png": "../sprites/masateru/m medo.png",
+    "m neutro.png": "../sprites/masateru/m neutro.png",
+    "m pause.png": "../sprites/masateru/m pause.png",
+    "m raiva.png": "../sprites/masateru/m raiva.png",
+    "m smug.png": "../sprites/masateru/m smug.png",
+    "m surpreso.png": "../sprites/masateru/m surpreso.png",
+    "m triste.png": "../sprites/masateru/m triste.png",
+    "neutro.png": "../sprites/masateru/neutro.png"
   }
 }
